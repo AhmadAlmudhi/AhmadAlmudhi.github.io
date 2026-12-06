@@ -19,8 +19,9 @@ module.exports = {
   sourcemap: false,
   runtimeCaching: [
     {
-      // only this site's own pictures: other apps live under this domain too (/seventh-card-game/),
-      // inside this worker's scope, and their images must never be served stale from this cache
+      // only this site's own pictures: anything else published under this domain (The Seventh Card's
+      // web build lived at /seventh-card-game/ until it moved to Cloudflare Pages) sits inside this
+      // worker's scope, and its images must never be served stale from this cache
       urlPattern: ({ request, url }) =>
         request.destination === "image" && url.origin === self.location.origin && /^\/(opt|theme|projects|certificates)\//.test(url.pathname),
       handler: "CacheFirst",

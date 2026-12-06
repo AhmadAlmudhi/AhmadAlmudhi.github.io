@@ -145,10 +145,9 @@ Navigation behaviour (PRD §5.2) is the core of the interview use case:
   large countries, 8 on the wishlist; Explore on a laptop sorted by area). Flutter web needs its
   accessibility tree switched on (click `flt-semantics-placeholder`) before Playwright can find its
   controls, and its text fields drop typed keys: use `fill()` on an empty field. The Seventh Card's
-  were taken in one real four-player game on its live server, each player a separate browser
-  context (Ahmad on a phone in English, عمر on a phone in Arabic, two more alongside), sampled
-  every two seconds; phone screenshots only (Ahmad's choice, 9 Nov 2026); its Flutter semantics sit at device-pixel coordinates, so
-  controls are triggered with `dispatchEvent("click")` rather than clicked.
+  nine screenshots are Ahmad's own, from an iPhone (1206 × 2622), phone only, in his order (6 Dec
+  2026). Its repo is private now, so its card has no Live demo or GitHub links; its copy still
+  comes from the repo (read with `gh`), and the game isn't on the App Store yet, so don't say it is.
 - A project card steps through its screenshots with Previous and Next (and a sideways swipe on the
   picture), with a plain "2 of 9" count (`components/sections/ProjectCard.tsx`, the only client part
   of the Projects section). A future project may start as a placeholder (`placeholder: true`, screenshots without
@@ -195,8 +194,9 @@ Working files land in `.taste-skill/` (gitignored).
   check may still fail; say so instead of padding with unrelated pictures.
 - The service worker precaches the theme's pictures and the AVIF widths from 1024 to 2499 px
   (`workbox-config.cjs`); 640 px serves low-density screens and 2500 px and up big desktop ones, both
-  cached when seen. Its scope is the whole origin, which also holds The Seventh Card's web build
-  (`/seventh-card-game/`), so its runtime image cache only takes this site's own folders.
+  cached when seen. Its scope is the whole origin, so its runtime image cache only takes this site's
+  own folders (The Seventh Card's web build lived at `/seventh-card-game/` until it moved to
+  Cloudflare Pages; anything published there again would sit inside this scope).
 - House rules apply everywhere: headlines ≤ 2 lines at every width; one `h1` saying who and what; a
   heading on every section; equal outer margins; no eyebrows or tiny tracked-caps labels; no monospace
   (drop the boilerplate Geist Mono); no 01/02/03 numbering; no gradients or shadows beyond the
