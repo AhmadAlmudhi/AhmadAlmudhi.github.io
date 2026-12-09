@@ -25,12 +25,15 @@
   overflow: clip;
 }
 
+/* wide enough for the name at its largest (about 7.3 times its font size, never wrapped); the one
+   column never grows past the box, so the dividers and the summary stay on the page's centre */
 .hero__body {
   position: relative;
   z-index: 2;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  max-width: 46rem;
+  max-width: 58rem;
   margin-inline: auto;
   text-align: center;
 }

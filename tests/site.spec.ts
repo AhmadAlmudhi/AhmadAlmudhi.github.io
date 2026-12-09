@@ -254,6 +254,21 @@ test.describe("motion (PRD §8)", () => {
   });
 });
 
+test.describe("the banner", () => {
+  test("the name, its dividers and the summary sit on the page's centre", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForTimeout(1300); // the name has risen
+    const offsets = await page.evaluate(() => {
+      const mid = document.documentElement.clientWidth / 2;
+      return [".hero__name [data-line]", ".hero__divider", ".hero__summary", ".footer__name"].map((sel) => {
+        const r = document.querySelector(sel)!.getBoundingClientRect();
+        return Math.abs(r.left + r.width / 2 - mid);
+      });
+    });
+    for (const off of offsets) expect(off).toBeLessThan(2);
+  });
+});
+
 test.describe("sharp at any zoom", () => {
   test("the towers are one picture at 2× and 4×, clipped to a vector outline", async ({ page }) => {
     await page.goto("/");
