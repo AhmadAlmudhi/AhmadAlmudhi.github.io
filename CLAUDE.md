@@ -19,7 +19,7 @@ Not indexed by search engines.
 | `docs/content_files/` | Source files: resume PDF, the two Scrum.org certificate PDFs and `my_theme.png` (the identity). Originals only; derived assets live in `public/` |
 | `docs/content_files/my_theme.png` | **The identity:** colours, typeface, the gold name between star dividers, the green band, the towers and palm groves |
 | `.agents/skills/design-taste-frontend/SKILL.md` | Art direction, house rules, the build run and the gates. Read it whole before any visual work, plus the reference file it points to for the step at hand |
-| `node_modules/next/dist/docs/` | Docs for the installed Next.js 16.4.3. Check here before using any Next API |
+| `node_modules/next/dist/docs/` | Docs for the installed Next.js 16.5.1 (pages under `docs/app/…` since 16.5). Check here before using any Next API |
 
 **Precedence (decided 30 Oct 2026, v1.4):** Ahmad's theme image decides the identity (colours, type,
 ornament, imagery). The design skill decides every other visual and motion question. The PRD decides
@@ -29,7 +29,7 @@ PR descriptions.
 
 ## Stack and commands
 
-- Next.js 16.4.3 (App Router, Turbopack), React 19.3, TypeScript strict, Tailwind CSS v4 (CSS-first
+- Next.js 16.5.1 (App Router, Turbopack; upgraded 9 Dec 2026 for the 16.4.x security advisories), React 19.3, TypeScript strict, Tailwind CSS v4 (CSS-first
   `@theme`; wired through the `@tailwindcss/turbopack` loader rule in `next.config.ts`, no PostCSS
   config), ESLint 9 flat config (ignores `.agents/`, `.claude/`, `.taste-skill/`). Path alias `@/*` → repo root.
 - `npm run dev` · `npm run build` (writes `out/`) · `npm run lint` · `npm run typecheck` · `npm start`
@@ -60,7 +60,7 @@ PR descriptions.
   (`scripts/optimize-images.mjs`, gitignored); `postbuild` writes the Workbox service worker into `out/`
   (`workbox-config.cjs`).
 - CI (`.github/workflows/deploy.yml`): every PR runs lint, typecheck, the design lint, the build, the
-  Playwright tests, the initial-JS budget (`scripts/check-js-budget.mjs`, 150 KB gz, currently ~146 KB:
+  Playwright tests, the initial-JS budget (`scripts/check-js-budget.mjs`, 150 KB gz, currently ~148 KB since Next.js 16.5:
   think twice before adding client code) and Lighthouse (`lighthouserc.cjs`: a11y and best practices 1,
   performance ≥ 0.9, CLS < 0.05); a push to `main` also deploys `out/` to Pages. Wait for green checks.
 
@@ -232,7 +232,7 @@ Working files land in `.taste-skill/` (gitignored).
 Lint, typecheck and static-export build pass. The skill's gate is clean (or remaining FAILs are explained).
 WCAG 2.2 AA: focus trapped in overlays and restored on close, visible focus, tap targets ≥ 44px,
 contrast ≥ 4.5:1, reduced motion respected. No horizontal overflow at 375px. Lighthouse mobile
-Performance ≥ 95, Accessibility and Best Practices 100. LCP ≤ 2.0s (the simulated figure is ~2.8s, bound
+Performance ≥ 95, Accessibility and Best Practices 100. LCP ≤ 2.0s (the simulated figure is ~3.0s on Next.js 16.5, ~2.8s on 16.4; bound
 by the JS bundle under throttling; observed LCP is the first paint), CLS < 0.05. One theme, the
 identity's, at every system setting. Every interactive element has hover (desktop), pressed and
 focus-visible states.
