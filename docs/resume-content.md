@@ -108,29 +108,33 @@ Everything below is taken from the Battuta README and `docs/Battuta_PRD.md` in t
 **Screenshots** (`public/projects/battuta/`): retaken on 31 Oct 2026 in the live web app as a guest, in its **dark theme**: six at phone size (390 × 844 at 4×: Explore, Brazil's details, My travels, Stats, My travels in Arabic, Welcome) and three at laptop size (1440 × 900 at 3×: Explore sorted by area, Brazil's details, Stats). The travels in them are demo data entered for the screenshots, not your real trips: 20 visited countries, mostly large ones so the map fills with colour (the United States, Canada, Brazil, Argentina, Mexico, China, India, Kazakhstan, Saudi Arabia, Japan, Indonesia, Malaysia, Egypt, Morocco, South Africa, Australia, the United Kingdom, France, Italy, Spain), and 8 on the wishlist (Russia, Greenland, Mongolia, Peru, Chile, Tanzania, New Zealand, Norway). They were saved only in a test browser.
 
 ### The Seventh Card (الورقة السابعة) — personal project
-Multiplayer game · [ahmadalmudhi.github.io/seventh-card-game](https://ahmadalmudhi.github.io/seventh-card-game/) · [github.com/AhmadAlmudhi/seventh-card-game](https://github.com/AhmadAlmudhi/seventh-card-game)
+Multiplayer game · no links on the site (the repo is private now, at your request on 6 Dec 2026)
 
-Everything below is taken from that repo's README, its in-game How to play text and its commit history (M0 to M7). **Please confirm**, especially "What I did".
+Everything below is taken from the repo as of 6 Dec 2026 (155 commits): its rules and constants, the game's own How to play and store text, and the commit history. **Please confirm**, especially "What I did" and the Results.
 
-**Card line:** A real-time card game for 2 to 8 friends, each playing on their own phone or computer.
+**Card line:** A real-time card game for 2 to 8 players, each playing on their own phone.
 
-**Overview:** The Seventh Card (الورقة السابعة) is a real-time, press-your-luck card game. Create a private room, share its code, and everyone plays from their own phone or computer, in the browser, with no install. Each turn you Hit to take a card or Stay to keep your points; a number you already have busts you for the round, and seven different numbers end the round with a 15-point bonus. Arabic is the default language, with English too, and a tutorial game against a bot teaches newcomers.
+**Overview:** The Seventh Card (الورقة السابعة) is a real-time, press-your-luck card game. Make a private room and share its 6-digit code with friends, or tap Quick Play to be matched at a table of four, with Robo, the game's computer player, in any empty seat. Each turn you Hit to take a card or Stay to keep your points: a number you already have busts you for the round, and seven different numbers end it at once, leaving everyone else on 0. It is built in Flutter for iPhone, Android and the web, in Arabic (the default) and English, with a store of boards, card designs, avatars, frames and emotes, many drawn from Saudi regions.
 
 **What I did**
-- Wrote the whole ruleset as a pure TypeScript engine, every action taking the game from one state to the next with the events it caused, with no network, storage or timers, so each rule can be tested on its own.
-- Built the room server on Cloudflare Workers and Durable Objects: a WebSocket protocol with every message validated by Zod, rate limits, state saved before every broadcast, one alarm for every deadline, and cleanup of empty and abandoned rooms. The server runs every rule, so players can't cheat.
-- Built the app in Flutter, in Arabic (right to left) and English: home, lobby, game table, round scores and results, with reconnecting, pausing, turn timeouts and leaving all handled.
-- Choreographed the table so every update plays one beat at a time: cards flip in the middle and fly to their row, a bust shakes the seat, Freeze frosts it, and the Seventh Card brings confetti, with sound and haptics.
-- Tested it as a whole: unit tests for every rule, integration tests in the Workers runtime including a full game over real WebSockets, and simulations where bots play 1,000 random games on every run and 10,000 every night, checking every invariant after every action.
-- Turned play-test feedback into changes: every opponent's score on screen, number colours that show risk, a tutorial, and timeouts that always Stay for you.
+- Wrote the whole ruleset as a pure TypeScript engine: each action takes the game from one state to the next with the events it caused, with no network, storage or timers, so every rule is tested on its own.
+- Built the server on Cloudflare Workers and Durable Objects: a room per game over WebSockets, a matchmaker that seats Quick Play tables of four, and a wallet per player. The server runs every rule, so players can't cheat.
+- Built the app in Flutter for iPhone, Android and the web, in Arabic (right to left) and English, and checked every screen in both languages on four phone sizes and two text sizes, so no text is cut short.
+- Wrote Robo, the computer player: for each special card it works out how every choice changes each player's round and total, counts the cards left in the deck, and aims at the leader.
+- Built the game's economy: gold from games, a daily gift, daily and weekly challenges and achievements, rewarded ads paid only once the server verifies Google's signature, coin packs whose App Store transactions the server checks, and Sign in with Apple or Google to keep a wallet across phones.
+- Kept it smooth and readable: every update plays one beat at a time with sound and haptics, boards are drawn once and reused, and Reduce Motion is respected.
+- Turned friends' play-tests into rules: new cards (Swap, Steal, Shield Breaker, minus cards), a rounds mode, and the Seventh Card leaving everyone else on 0.
+- Built a stats dashboard for running the game: anonymous usage, retention at day 1, 7 and 30, active players and store activity, with a PDF report.
 
-**Key features:** private rooms with a 5-character code and a share link (2 to 8 players) · Freeze, Draw Three and Second Chance, with + and x2 bonus cards · Normal and Hard Mode, a winning score the host sets, tie-break rounds · a tutorial game against Robo · a card counter and risk colours · Arabic and English, sound and haptics, wide-screen layouts with an oval table.
+**Key features:** Quick Play (tables of four, Robo in empty seats) or a private room for 2 to 8 with a 6-digit code · six special cards: Freeze, Draw Three, Shield, Swap, Steal, Shield Breaker, plus + and − cards and x2 · play to a winning score or for rounds (3, 5, 7 or 10), Normal or Hard Mode, tie-breaks · a store of 8 boards, 10 card designs, 30 avatars, 18 frames and 15 emotes, for gold earned by playing, rewarded ads or coin packs · rewards: a 7-day daily gift, daily and weekly challenges, achievements with looks the store never sells · emotes, awards on the results screen, a tutorial against Robo · Arabic and English, sound and haptics, Sign in with Apple or Google.
 
-**Results:** Live at ahmadalmudhi.github.io/seventh-card-game, version 1.0.0 · about 200 automated tests across the rules engine, the server and the app (47 app tests and 156 server tests counted on 9 Nov 2026), plus a nightly simulation of 10,000 games.
+**Results:** Robo's wrong special-card choices cut from 11.4% to 9.5% (5,130 choices, each played out 80 times) · every screen checked in Arabic and English on four phone sizes and two text sizes: 364 cut texts and 15 overflows brought down to none · over 600 automated tests (219 app tests and 404 server tests counted on 6 Dec 2026), plus a nightly simulation of 10,000 games.
 
-**Built with:** Flutter, Dart, TypeScript, Cloudflare Workers, Durable Objects, WebSockets, Zod, Vitest, GitHub Actions.
+**Not claimed:** the iPhone app has App Store builds (build 8) but Apple's store doesn't list it yet, so the site doesn't say it's on the App Store. Tell me when it's live if you want that added.
 
-**Screenshots** (`public/projects/seventh-card/`): taken on 9 Nov 2026 in one real game on the live server, four players to 100 points, each in their own browser: Ahmad on a phone in English and عمر on a phone in Arabic, with Sara and Noor alongside (the other names are made up for the demo). Phone screenshots only, as you asked: your turn at the table, the round 2 scores, choosing a player to Freeze (Arabic), the results (Arabic), the lobby, the home screen.
+**Built with:** Flutter, Dart, TypeScript, Cloudflare Workers, Durable Objects, WebSockets, StoreKit 2, Google AdMob, Sign in with Apple and Google, Vitest, GitHub Actions.
+
+**Screenshots** (`public/projects/seventh-card/`): your nine iPhone screenshots (6 Dec 2026), in your order: home, your turn on a Najdi board, a bust, choosing a Swap, the round scores, the lobby, the store's card designs, a Quick Play game, the tutorial.
 
 ---
 

@@ -1,30 +1,33 @@
 import type { Project, Screenshot } from "./schema";
 
 // The projects (PRJ-1..12), Ahmad's own apps. Every word is taken from each project's repository
-// (its README, requirements document and commit history) and listed in docs/resume-content.md for
-// Ahmad to confirm. The screenshots were taken in the live web apps with Playwright, at phone size
-// (390 × 844 at 4×) and laptop size (1440 × 900 at 3×); the high density keeps them sharp when zoomed.
+// (its README, requirements document, rules, in-app text and commit history) and listed in
+// docs/resume-content.md for Ahmad to confirm.
 
-/** A screenshot in public/projects/<slug>/, named <slug>-<device>-<name>.png. `tone` is the app's ground. */
+type Size = { width: number; height: number };
+
+/** A screenshot in public/projects/<slug>/, named <slug>-<device>-<name>.png, at the project's own
+ *  pixel sizes. `tone` is the app's ground, shown while the picture loads. */
 const shots =
-  (slug: string, tone: string) =>
+  (slug: string, tone: string, size: { phone: Size; desktop?: Size }) =>
   (device: "phone" | "desktop", name: string, alt: string, caption: string): Screenshot => ({
     src: `/projects/${slug}/${slug}-${device}-${name}.png`,
-    ...(device === "phone" ? { width: 1560, height: 3376 } : { width: 4320, height: 2700 }),
+    ...(device === "phone" ? size.phone : size.desktop!),
     alt,
     caption,
     device,
     tone,
   });
 
-// Battuta: taken as a guest in its dark theme, with demo travels
-const battuta = shots("battuta", "#0e1415");
+// Battuta: taken in the live web app with Playwright, as a guest in its dark theme, with demo
+// travels, at phone size (390 × 844 at 4×) and laptop size (1440 × 900 at 3×)
+const battuta = shots("battuta", "#0e1415", { phone: { width: 1560, height: 3376 }, desktop: { width: 4320, height: 2700 } });
 const phone = (name: string, alt: string, caption: string) => battuta("phone", name, alt, caption);
 const desktop = (name: string, alt: string, caption: string) => battuta("desktop", name, alt, caption);
 
-// The Seventh Card: a real game on the live server, four players, each in their own browser
-// (Ahmad on a phone in English, عمر on a phone in Arabic); phone screenshots only, as Ahmad chose
-const seventh = shots("seventh-card", "#184838");
+// The Seventh Card: Ahmad's own iPhone screenshots (1206 × 2622), phone only, in his order
+const seventh = (name: string, alt: string, caption: string) =>
+  shots("seventh-card", "#184838", { phone: { width: 1206, height: 2622 } })("phone", name, alt, caption);
 
 export const projects: Project[] = [
   {
@@ -121,71 +124,95 @@ export const projects: Project[] = [
   {
     slug: "seventh-card",
     title: "The Seventh Card",
-    tagline: "A real-time card game for 2 to 8 friends, each playing on their own phone or computer.",
+    tagline: "A real-time card game for 2 to 8 players, each playing on their own phone.",
     kind: "game",
     role: "Personal project",
     featured: true,
     overview:
-      "The Seventh Card (الورقة السابعة) is a real-time, press-your-luck card game. Create a private room, share its code, and everyone plays from their own phone or computer, in the browser, with no install. Each turn you Hit to take a card or Stay to keep your points; a number you already have busts you for the round, and seven different numbers end the round with a 15-point bonus. Arabic is the default language, with English too, and a tutorial game against a bot teaches newcomers.",
+      "The Seventh Card (الورقة السابعة) is a real-time, press-your-luck card game. Make a private room and share its 6-digit code with friends, or tap Quick Play to be matched at a table of four, with Robo, the game's computer player, in any empty seat. Each turn you Hit to take a card or Stay to keep your points: a number you already have busts you for the round, and seven different numbers end it at once, leaving everyone else on 0. It is built in Flutter for iPhone, Android and the web, in Arabic (the default) and English, with a store of boards, card designs, avatars, frames and emotes, many drawn from Saudi regions.",
     contributions: [
-      "Wrote the whole ruleset as a pure TypeScript engine, every action taking the game from one state to the next with the events it caused, with no network, storage or timers, so each rule can be tested on its own.",
-      "Built the room server on Cloudflare Workers and Durable Objects: a WebSocket protocol with every message validated by Zod, rate limits, state saved before every broadcast, one alarm for every deadline, and cleanup of empty and abandoned rooms. The server runs every rule, so players can't cheat.",
-      "Built the app in Flutter, in Arabic (right to left) and English: home, lobby, game table, round scores and results, with reconnecting, pausing, turn timeouts and leaving all handled.",
-      "Choreographed the table so every update plays one beat at a time: cards flip in the middle and fly to their row, a bust shakes the seat, Freeze frosts it, and the Seventh Card brings confetti, with sound and haptics.",
-      "Tested it as a whole: unit tests for every rule, integration tests in the Workers runtime including a full game over real WebSockets, and simulations where bots play 1,000 random games on every run and 10,000 every night, checking every invariant after every action.",
-      "Turned play-test feedback into changes: every opponent's score on screen, number colours that show risk, a tutorial, and timeouts that always Stay for you.",
+      "Wrote the whole ruleset as a pure TypeScript engine: each action takes the game from one state to the next with the events it caused, with no network, storage or timers, so every rule is tested on its own.",
+      "Built the server on Cloudflare Workers and Durable Objects: a room per game over WebSockets, a matchmaker that seats Quick Play tables of four, and a wallet per player. The server runs every rule, so players can't cheat.",
+      "Built the app in Flutter for iPhone, Android and the web, in Arabic (right to left) and English, and checked every screen in both languages on four phone sizes and two text sizes, so no text is cut short.",
+      "Wrote Robo, the computer player: for each special card it works out how every choice changes each player's round and total, counts the cards left in the deck, and aims at the leader.",
+      "Built the game's economy: gold from games, a daily gift, daily and weekly challenges and achievements, rewarded ads paid only once the server verifies Google's signature, coin packs whose App Store transactions the server checks, and Sign in with Apple or Google to keep a wallet across phones.",
+      "Kept it smooth and readable: every update plays one beat at a time with sound and haptics, boards are drawn once and reused, and Reduce Motion is respected.",
+      "Turned friends' play-tests into rules: new cards (Swap, Steal, Shield Breaker, minus cards), a rounds mode, and the Seventh Card leaving everyone else on 0.",
+      "Built a stats dashboard for running the game: anonymous usage, retention at day 1, 7 and 30, active players and store activity, with a PDF report.",
     ],
     features: [
-      "Private rooms with a 5-character code and a share link; 2 to 8 players, each on their own device.",
-      "Special cards: Freeze, Draw Three and Second Chance, with + and x2 bonus cards.",
-      "Normal and Hard Mode, a winning score the host sets, and tie-break rounds.",
-      "A tutorial game against Robo, with a tip for each new moment.",
-      "A card counter, and number colours that run from green to red by how many copies each number has, so you can see the risk.",
-      "Arabic (the default, right to left) and English, sound and haptics, and wide-screen layouts with an oval table.",
+      "Quick Play: matched tables of four, with Robo in the empty seats; or a private room for 2 to 8 players, with a 6-digit code and a share link.",
+      "Six special cards: Freeze, Draw Three, Shield, Swap, Steal and Shield Breaker, with + and − cards and x2.",
+      "Play to a winning score or for rounds (first to win 3, 5, 7 or 10), in Normal or Hard Mode, with tie-break rounds.",
+      "A store of 8 boards, 10 card designs, 30 avatars, 18 frames and 15 emotes, bought with gold earned by playing, from rewarded ads or coin packs.",
+      "Rewards: a 7-day daily gift, daily and weekly challenges, and achievements whose top tiers unlock looks the store never sells.",
+      "Emotes during play, light-hearted awards on the results screen, and a tutorial game against Robo with a tip for each new moment.",
+      "Arabic (the default, right to left) and English, sound and haptics, and accounts with Sign in with Apple or Google.",
     ],
     impact: [
-      "Live at ahmadalmudhi.github.io/seventh-card-game, version 1.0.0.",
-      "About 200 automated tests across the rules engine, the server and the app, plus a nightly simulation of 10,000 games.",
+      "Robo's wrong special-card choices cut from 11.4% to 9.5%, measured on 5,130 choices each played out 80 times.",
+      "Every screen checked in Arabic and English on four phone sizes and two text sizes: 364 cut texts and 15 overflows brought down to none.",
+      "Over 600 automated tests across the rules engine, the server and the app, plus a nightly simulation of 10,000 games that checks every rule after every move.",
     ],
-    skills: ["Flutter", "Dart", "TypeScript", "Cloudflare Workers", "Durable Objects", "WebSockets", "Zod", "Vitest", "GitHub Actions"],
+    skills: [
+      "Flutter",
+      "Dart",
+      "TypeScript",
+      "Cloudflare Workers",
+      "Durable Objects",
+      "WebSockets",
+      "StoreKit 2",
+      "Google AdMob",
+      "Sign in with Apple and Google",
+      "Vitest",
+      "GitHub Actions",
+    ],
     screenshots: [
       seventh(
-        "phone",
-        "table",
-        "The Seventh Card on a phone: round 4, three opponents' seats at the top, a 12 just drawn in the middle, your row of five number cards and the Hit and Stay buttons",
-        "Your turn: Hit for another card, or Stay to keep your points.",
+        "home",
+        "The Seventh Card on an iPhone: the home screen with the logo, your name and avatar, 1350 gold, Quick Play, Create room, Join room, Tutorial game, Store and Rewards",
+        "Home: Quick Play, a room with friends, the store and rewards.",
       ),
       seventh(
-        "phone",
+        "najd-board",
+        "The Seventh Card on an iPhone, on a Najdi board: your turn in round 4, a 5 drawn in the middle, your row of five numbers with a Shield, +6 and x2, and the Hit and Stay buttons",
+        "Your turn, on a Najdi board: Hit or Stay.",
+      ),
+      seventh(
+        "bust",
+        "The Seventh Card on an iPhone: a second 8 drawn by another player, stamped Bust!, one player frozen, and your row of six numbers",
+        "A duplicate number: bust, and that round scores 0.",
+      ),
+      seventh(
+        "swap",
+        "The Seventh Card on an iPhone, on a night-sky board: a Swap card and the prompt to choose two players whose number cards trade places",
+        "Swap: pick two players to trade their numbers.",
+      ),
+      seventh(
         "scores",
-        "The Seventh Card on a phone: the round 2 scores over the table, two players busted and two scoring",
+        "The Seventh Card on an iPhone: the round 4 scores over the table, three players scoring and one busted, and the next round in 12 seconds",
         "The round's scores, then the next round deals itself.",
       ),
       seventh(
-        "phone",
-        "freeze-arabic",
-        "The Seventh Card on a phone in Arabic: a Freeze card in the middle and the prompt to choose a player to freeze, with a button for each player",
-        "A Freeze card waits for its target, in Arabic.",
-      ),
-      seventh(
-        "phone",
-        "results-arabic",
-        "The Seventh Card on a phone in Arabic: the game is over, Ahmad wins with 120 points, and the final ranking of four players",
-        "The results: the winner and the final ranking.",
-      ),
-      seventh(
-        "phone",
         "lobby",
-        "The Seventh Card on a phone: a room's lobby with its code, Copy code and Share link, four players, the game settings and Start game",
-        "The lobby: share the code, set the mode and start.",
+        "The Seventh Card on an iPhone: a room's lobby on a Sadu-patterned board, with the 6-digit code, Copy code and Share link, four players with their avatars, and Start game",
+        "The lobby: share the code and start the game.",
       ),
       seventh(
-        "phone",
-        "home",
-        "The Seventh Card on a phone: the home screen with the logo, a nickname, Create room, Join room, Tutorial game and How to play",
-        "Home: create a room, join one, or learn with the tutorial.",
+        "store",
+        "The Seventh Card on an iPhone: the store's card designs, Classic in use and Najd, Geometric and Al-Ahsa for gold, with tabs for boards, avatars, frames and emotes",
+        "The store: boards, card designs, avatars, frames and emotes.",
+      ),
+      seventh(
+        "quick-play",
+        "The Seventh Card on an iPhone: a Quick Play game to 200 on a playing-card board, against Robo, Robo 2 and another player",
+        "Quick Play: matched with others, Robo in the empty seats.",
+      ),
+      seventh(
+        "tutorial",
+        "The Seventh Card on an iPhone: the tutorial game against Robo, with the tip Watch the colors explaining that red numbers are the most common",
+        "The tutorial against Robo, with a tip for each new moment.",
       ),
     ],
-    links: { live: "https://ahmadalmudhi.github.io/seventh-card-game/", github: "https://github.com/AhmadAlmudhi/seventh-card-game" },
   },
 ];
